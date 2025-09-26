@@ -1,0 +1,66 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Каталог товаров{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="category-sidebar">
+            <h5>Категории</h5>
+            <ul class="list-unstyled">
+                <li {% if not category %}class="fw-bold"{% endif %}>
+                    <a href="{% url 'shop:product_list' %}" class="text-decoration-none">Все товары</a>
+                </li>
+                {% for cat in categories %}
+                <li {% if category.slug == cat.slug %}class="fw-bold"{% endif %}>
+                    <a href="{% url 'shop:product_list_by_category' cat.slug %}" class="text-decoration-none">
+                        {{ cat.name }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <h1>{% if category %}{{ category.name }}{% else %}Все товары{% endif %}</h1>
+        
+        <div class="row">
+            {% for product in products %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card product-card h-100">
+                    <a href="{{ product.get_absolute_url }}">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="No image">
+                        {% endif %}
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text flex-grow-1">{{ product.description|truncatewords:15 }}</p>
+                        <div class="mt-auto">
+                            <p class="h5 text-primary">{{ product.price }} руб.</p>
+                            <form action="{% url 'shop:cart_add' product.id %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="fas fa-cart-plus"></i> В корзину
+                                </button>
+                            </form>
+                            <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary btn-sm">
+                                Подробнее
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p class="text-center">Товары не найдены.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
